@@ -1,0 +1,606 @@
+# Copyright (C) 2026 Birendra Maharjan
+# This file is distributed under the GPL v2 or later.
+msgid ""
+msgstr ""
+"Project-Id-Version: Entire User Sync 1.0.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/entire-user-sync-pro\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-11-26T08:39:27+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: entire-user-sync\n"
+
+#. Plugin Name of the plugin
+#: entire-user-sync.php:3
+#: src/Config/Plugin.php:199
+msgid "Entire User Sync"
+msgstr ""
+
+#. Plugin URI of the plugin
+#: entire-user-sync.php:4
+msgid "https://github.com/BirendraMaharjan/entire-user-sync"
+msgstr ""
+
+#. Description of the plugin
+#: entire-user-sync.php:5
+msgid "Synchronise WordPress users between sites you control."
+msgstr ""
+
+#. Author of the plugin
+#: entire-user-sync.php:9
+msgid "Birendra Maharjan"
+msgstr ""
+
+#. Author URI of the plugin
+#: entire-user-sync.php:10
+msgid "https://www.linkedin.com/in/birendramaharjan/"
+msgstr ""
+
+#: entire-user-sync-pro/entire-user-sync-pro.php:60
+msgid "Entire User Sync is missing Composer dependencies. Run composer install."
+msgstr ""
+
+#: src/Admin/Admin.php:74
+msgid "Entire User Sync:"
+msgstr ""
+
+#: src/Admin/Admin.php:75
+msgid "Sync stays disabled until a shared secret is saved."
+msgstr ""
+
+#: src/Admin/Admin.php:85
+msgid "Open Integrations and click Generate Key."
+msgstr ""
+
+#: src/Admin/Assets.php:158
+msgid "Reset all fields in this section to their defaults? This cannot be undone."
+msgstr ""
+
+#: src/Admin/Assets.php:159
+msgid "Section reset to defaults."
+msgstr ""
+
+#: src/Admin/Assets.php:160
+msgid "Reset failed. Please try again."
+msgstr ""
+
+#: src/Admin/Assets.php:161
+msgid "Select Image"
+msgstr ""
+
+#: src/Admin/Assets.php:162
+msgid "Use this image"
+msgstr ""
+
+#: src/Admin/Assets.php:163
+#: src/Admin/Settings/Settings.php:869
+msgid "Show"
+msgstr ""
+
+#: src/Admin/Assets.php:164
+msgid "Hide"
+msgstr ""
+
+#: src/Admin/Assets.php:165
+#: src/Admin/Settings/Settings.php:877
+msgid "Copy"
+msgstr ""
+
+#: src/Admin/Assets.php:166
+msgid "Copied"
+msgstr ""
+
+#: src/Admin/Assets.php:167
+msgid "Your browser cannot generate a secure random key. Please use a password manager instead."
+msgstr ""
+
+#: src/Admin/Menus.php:78
+#: src/Admin/Menus.php:79
+#: src/Admin/Settings/Sections/Configuration.php:32
+msgid "Configuration"
+msgstr ""
+
+#: src/Admin/Menus.php:87
+#: src/Admin/Menus.php:88
+msgid "Overview"
+msgstr ""
+
+#: src/Admin/Menus.php:98
+#: src/Admin/Menus.php:99
+msgid "Logs"
+msgstr ""
+
+#: src/Admin/Menus.php:110
+#: src/Admin/Menus.php:111
+#: templates/admin/pages/license.php:15
+msgid "License"
+msgstr ""
+
+#: src/Admin/Menus.php:119
+#: src/Admin/Menus.php:120
+msgid "Help"
+msgstr ""
+
+#: src/Admin/Menus.php:148
+msgid "Settings"
+msgstr ""
+
+#: src/Admin/Menus.php:164
+msgid "No permission"
+msgstr ""
+
+#: src/Admin/Menus.php:231
+msgid "Logs per page"
+msgstr ""
+
+#: src/Admin/Menus.php:295
+#: src/Logger/LogsTable.php:122
+msgid "Date"
+msgstr ""
+
+#: src/Admin/Menus.php:296
+#: src/Logger/LogsTable.php:123
+#: src/Logger/LogsTable.php:199
+msgid "Event"
+msgstr ""
+
+#: src/Admin/Menus.php:297
+#: src/Logger/LogsTable.php:124
+msgid "Direction"
+msgstr ""
+
+#: src/Admin/Menus.php:298
+#: src/Logger/LogsTable.php:125
+msgid "User Email"
+msgstr ""
+
+#: src/Admin/Menus.php:299
+msgid "Source Site"
+msgstr ""
+
+#: src/Admin/Menus.php:300
+msgid "Target Site"
+msgstr ""
+
+#: src/Admin/Menus.php:301
+#: src/Logger/LogsTable.php:128
+msgid "Status"
+msgstr ""
+
+#: src/Admin/Menus.php:302
+#: src/Logger/LogsTable.php:129
+msgid "Message"
+msgstr ""
+
+#: src/Admin/Settings/Sections/Configuration.php:34
+msgid "Decide which roles and profile fields are synchronised, and whether to keep an activity log."
+msgstr ""
+
+#: src/Admin/Settings/Sections/Configuration.php:51
+msgid "Sync Roles"
+msgstr ""
+
+#: src/Admin/Settings/Sections/Configuration.php:54
+msgid "Select roles to sync…"
+msgstr ""
+
+#: src/Admin/Settings/Sections/Configuration.php:55
+msgid "Only users with at least one of these roles are synchronised. Select at least one role. Administrator accounts are only granted, demoted, deleted or password-reset by remote requests when a developer enables the entireus_allow_administrator_sync filter."
+msgstr ""
+
+#: src/Admin/Settings/Sections/Configuration.php:59
+msgid "Sync Meta Keys"
+msgstr ""
+
+#: src/Admin/Settings/Sections/Configuration.php:62
+msgid "Select meta keys to sync…"
+msgstr ""
+
+#: src/Admin/Settings/Sections/Configuration.php:63
+msgid "Choose which user meta fields to include in the sync payload."
+msgstr ""
+
+#: src/Admin/Settings/Sections/Configuration.php:67
+msgid "Enable Logging"
+msgstr ""
+
+#: src/Admin/Settings/Sections/Configuration.php:70
+msgid "Write sync activity to the error log"
+msgstr ""
+
+#: src/Admin/Settings/Sections/Configuration.php:89
+msgid "&mdash; No role for this site &mdash;"
+msgstr ""
+
+#: src/Admin/Settings/Sections/Integrations.php:34
+msgid "Integrations"
+msgstr ""
+
+#: src/Admin/Settings/Sections/Integrations.php:36
+msgid "Set the shared secret used to sign every request between sites."
+msgstr ""
+
+#: src/Admin/Settings/Sections/Integrations.php:53
+msgid "Secret Key"
+msgstr ""
+
+#: src/Admin/Settings/Sections/Integrations.php:58
+msgid "A shared secret of at least 32 characters. Every site in the sync group must use the same value. Generate one with a password manager and keep it private."
+msgstr ""
+
+#: src/Admin/Settings/Sections/Setup.php:34
+msgid "Setup"
+msgstr ""
+
+#: src/Admin/Settings/Sections/Setup.php:36
+msgid "Choose the sites that receive user updates and turn sync on."
+msgstr ""
+
+#: src/Admin/Settings/Sections/Setup.php:53
+msgid "Enable Sync"
+msgstr ""
+
+#: src/Admin/Settings/Sections/Setup.php:58
+msgid "Target Sites"
+msgstr ""
+
+#: src/Admin/Settings/Sections/Setup.php:61
+msgid "Add Site"
+msgstr ""
+
+#: src/Admin/Settings/Sections/Setup.php:62
+msgid "Add each remote WordPress site to sync users to."
+msgstr ""
+
+#: src/Admin/Settings/Sections/Setup.php:65
+msgid "Label"
+msgstr ""
+
+#: src/Admin/Settings/Sections/Setup.php:67
+msgid "Site Name"
+msgstr ""
+
+#: src/Admin/Settings/Sections/Setup.php:70
+msgid "URL"
+msgstr ""
+
+#: src/Admin/Settings/Sections/Setup.php:75
+msgid "Active"
+msgstr ""
+
+#: src/Admin/Settings/Sections/Setup.php:79
+msgid "Sign-On"
+msgstr ""
+
+#: src/Admin/Settings/Settings.php:597
+msgid "Enable"
+msgstr ""
+
+#: src/Admin/Settings/Settings.php:704
+#: src/Admin/Settings/Settings.php:737
+msgid "Select options..."
+msgstr ""
+
+#: src/Admin/Settings/Settings.php:860
+msgid "Generate Key"
+msgstr ""
+
+#: src/Admin/Settings/Settings.php:883
+msgid "Copy this key now and paste the same value into every site in the sync group. Click Save Changes to store it."
+msgstr ""
+
+#: src/Admin/Settings/Settings.php:973
+msgid "Upload Image"
+msgstr ""
+
+#: src/Admin/Settings/Settings.php:982
+msgid "Remove"
+msgstr ""
+
+#: src/Admin/Settings/Settings.php:1035
+msgid "Add Row"
+msgstr ""
+
+#: src/Admin/Settings/Settings.php:1139
+msgid "Permission denied."
+msgstr ""
+
+#: src/Admin/Settings/Settings.php:1145
+msgid "Invalid section."
+msgstr ""
+
+#: src/Admin/Settings/Settings.php:1171
+msgid "Settings sections"
+msgstr ""
+
+#. translators: %s: unknown request type string
+#: src/Common/Traits/Requester.php:69
+#, php-format
+msgid "Unknown request type: \"%s\". Expected one of: installing_wp, frontend, admin, rest, cron, cli."
+msgstr ""
+
+#: src/Common/Traits/Singleton.php:57
+msgid "Cloning a singleton is not allowed."
+msgstr ""
+
+#: src/Common/Traits/Singleton.php:73
+msgid "Unserializing a singleton is not allowed."
+msgstr ""
+
+#. translators: %d: Number of logs.
+#: src/Logger/LogsTable.php:74
+#, php-format
+msgid "All (%d)"
+msgstr ""
+
+#. translators: %d: Number of successful logs.
+#: src/Logger/LogsTable.php:84
+#, php-format
+msgid "Success (%d)"
+msgstr ""
+
+#. translators: %d: Number of error logs.
+#: src/Logger/LogsTable.php:94
+#, php-format
+msgid "Error (%d)"
+msgstr ""
+
+#. translators: %d: Number of trashed logs.
+#: src/Logger/LogsTable.php:104
+#, php-format
+msgid "Trash (%d)"
+msgstr ""
+
+#: src/Logger/LogsTable.php:126
+msgid "Source"
+msgstr ""
+
+#: src/Logger/LogsTable.php:127
+msgid "Target"
+msgstr ""
+
+#: src/Logger/LogsTable.php:181
+msgid "All directions"
+msgstr ""
+
+#: src/Logger/LogsTable.php:183
+msgid "Outgoing"
+msgstr ""
+
+#: src/Logger/LogsTable.php:185
+msgid "Incoming"
+msgstr ""
+
+#: src/Logger/LogsTable.php:190
+msgid "All statuses"
+msgstr ""
+
+#: src/Logger/LogsTable.php:192
+msgid "Success"
+msgstr ""
+
+#: src/Logger/LogsTable.php:194
+msgid "Error"
+msgstr ""
+
+#: src/Logger/LogsTable.php:201
+msgid "Filter"
+msgstr ""
+
+#. translators: 1: Log date, 2: Log time.
+#: src/Logger/LogsTable.php:253
+#, php-format
+msgid "%1$s at %2$s"
+msgstr ""
+
+#: src/Logger/LogsTable.php:254
+msgid "Y/m/d"
+msgstr ""
+
+#: src/Logger/LogsTable.php:255
+msgid "g:i a"
+msgstr ""
+
+#: src/Logger/LogsTable.php:307
+msgid "View payload"
+msgstr ""
+
+#: src/Logger/LogsTable.php:313
+msgid "Delete this log entry? This cannot be undone."
+msgstr ""
+
+#: src/Logger/LogsTable.php:314
+msgid "Delete"
+msgstr ""
+
+#: src/Logger/LogsTable.php:334
+msgid "Restore"
+msgstr ""
+
+#: src/Logger/LogsTable.php:335
+#: src/Logger/LogsTable.php:341
+msgid "Delete Permanently"
+msgstr ""
+
+#: src/Logger/LogsTable.php:340
+msgid "Move to Trash"
+msgstr ""
+
+#: src/Logger/LogsTable.php:364
+msgid "You do not have permission to do this."
+msgstr ""
+
+#. translators: %d: Number of log entries moved to Trash.
+#: src/Logger/LogsTable.php:463
+#, php-format
+msgid "%d log entry moved to Trash."
+msgid_plural "%d log entries moved to Trash."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: Number of log entries restored.
+#: src/Logger/LogsTable.php:473
+#, php-format
+msgid "%d log entry restored."
+msgid_plural "%d log entries restored."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: Number of log entries permanently deleted.
+#: src/Logger/LogsTable.php:483
+#, php-format
+msgid "%d log entry permanently deleted."
+msgid_plural "%d log entries permanently deleted."
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/admin/page.php:29
+msgid "Keep user accounts in sync across the sites you control."
+msgstr ""
+
+#: templates/admin/page.php:41
+msgid "Settings saved."
+msgstr ""
+
+#: templates/admin/page.php:58
+msgid "Page not found."
+msgstr ""
+
+#: templates/admin/pages/license.php:17
+msgid "Entire User Sync is free software, released under the GNU General Public License version 2 or later."
+msgstr ""
+
+#: templates/admin/pages/license.php:30
+msgid "This plugin is distributed in the hope that it will be useful, but without any warranty."
+msgstr ""
+
+#: templates/admin/pages/license.php:44
+msgid "Read the GNU GPL v2"
+msgstr ""
+
+#: templates/admin/pages/logs.php:38
+#: templates/admin/pages/overview.php:67
+msgid "Activity log"
+msgstr ""
+
+#: templates/admin/pages/logs.php:40
+msgid "Every sync attempt, newest first."
+msgstr ""
+
+#: templates/admin/pages/logs.php:59
+msgid "Search Log"
+msgstr ""
+
+#: templates/admin/pages/overview.php:32
+msgid "Sync"
+msgstr ""
+
+#: templates/admin/pages/overview.php:35
+msgid "Enabled"
+msgstr ""
+
+#: templates/admin/pages/overview.php:35
+msgid "Disabled"
+msgstr ""
+
+#: templates/admin/pages/overview.php:37
+msgid "Outbound user updates"
+msgstr ""
+
+#: templates/admin/pages/overview.php:43
+msgid "Shared secret"
+msgstr ""
+
+#: templates/admin/pages/overview.php:46
+msgid "Set"
+msgstr ""
+
+#: templates/admin/pages/overview.php:46
+msgid "Missing"
+msgstr ""
+
+#: templates/admin/pages/overview.php:48
+msgid "Signs every request"
+msgstr ""
+
+#: templates/admin/pages/overview.php:54
+msgid "Target sites"
+msgstr ""
+
+#: templates/admin/pages/overview.php:61
+msgid "Active / configured"
+msgstr ""
+
+#: templates/admin/pages/overview.php:70
+msgid "On"
+msgstr ""
+
+#: templates/admin/pages/overview.php:70
+msgid "Off"
+msgstr ""
+
+#: templates/admin/pages/overview.php:72
+msgid "Stored on this site"
+msgstr ""
+
+#: templates/admin/pages/overview.php:78
+msgid "Open settings"
+msgstr ""
+
+#: templates/admin/pages/overview.php:83
+msgid "View activity log"
+msgstr ""
+
+#: templates/admin/pages/setup.php:39
+msgid "Save Changes"
+msgstr ""
+
+#: templates/admin/pages/setup.php:47
+msgid "Reset Default"
+msgstr ""
+
+#: assets/src/js/backend.js:438
+msgid "Payload"
+msgstr ""
+
+#: assets/src/js/backend.js:442
+msgid "Close"
+msgstr ""
+
+#: assets/src/js/backend.js:448
+msgid "OK"
+msgstr ""
+
+#: assets/src/js/backend.js:550
+msgid "Delete the selected log entries? This cannot be undone."
+msgstr ""
+
+#: assets/src/js/frontend.js:299
+msgid "Sending..."
+msgstr ""
+
+#: assets/src/js/frontend.js:305
+msgid "Email Sent!"
+msgstr ""
+
+#: assets/src/js/frontend.js:310
+#: assets/src/js/frontend.js:320
+msgid "Resend Verification Email"
+msgstr ""
+
+#: assets/src/js/frontend.js:315
+#: assets/src/js/frontend.js:390
+msgid "An error occurred. Please try again."
+msgstr ""
+
+#: assets/src/js/frontend.js:370
+msgid "Success!"
+msgstr ""
+
+#: assets/src/js/frontend.js:382
+msgid "An unexpected error occurred."
+msgstr ""
