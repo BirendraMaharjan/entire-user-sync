@@ -6,7 +6,7 @@
  * and fields. The structure of sections is provided by classes in
  * `src/Admin/Settings/Sections`.
  *
- * @version 1.0.0
+ * @version 1.0.1
  * @since   1.0.0
  *
  * @package EntireUserSync
@@ -177,7 +177,7 @@ class Settings extends Base {
 	/**
 	 * Sanitize an entire section option array.
 	 *
-	 * @version 1.0.0
+	 * @version 1.0.1
 	 * @since   1.0.0
 	 *
 	 * @param mixed $input Raw submitted option value.
@@ -209,6 +209,23 @@ class Settings extends Base {
 				foreach ( $value as &$site ) {
 					if ( isset( $site['url'] ) ) {
 						$site['url'] = untrailingslashit( esc_url_raw( $site['url'] ) );
+
+						if (
+							'' !== $site['url'] &&
+							! in_array(
+								strtolower( (string) wp_parse_url( $site['url'], PHP_URL_SCHEME ) ),
+								array( 'http', 'https' ),
+								true
+							)
+						) {
+							add_settings_error(
+								$this->setting_option_name,
+								'entireus_invalid_site_url',
+								__( 'Site URLs must use HTTP or HTTPS. This URL was not saved.', 'entire-user-sync' ),
+								'error'
+							);
+							$site['url'] = '';
+						}
 					}
 				}
 				unset( $site );

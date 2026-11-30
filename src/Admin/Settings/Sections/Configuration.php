@@ -2,7 +2,7 @@
 /**
  * Configuration section definitions.
  *
- * @version 1.0.0
+ * @version 1.0.1
  * @since   1.0.0
  *
  * @package EntireUserSync
@@ -40,7 +40,7 @@ class Configuration {
 	/**
 	 * Define configuration fields.
 	 *
-	 * @version 1.0.0
+	 * @version 1.0.1
 	 * @since   1.0.0
 	 *
 	 * @return array Field definitions.
@@ -52,7 +52,7 @@ class Configuration {
 				'type'        => 'multiselect',
 				'default'     => array(),
 				'placeholder' => __( 'Select roles to sync…', 'entire-user-sync' ),
-				'desc'        => __( 'Only users with at least one of these roles are synchronised. Select at least one role. Administrator accounts are only granted, demoted, deleted or password-reset by remote requests when a developer enables the entireus_allow_administrator_sync filter.', 'entire-user-sync' ),
+				'desc'        => __( 'Only users with at least one of these roles are synchronised. These selected roles also control which roles remote sync and HTTPS sign-on may assign locally. Select at least one role. Administrator access is only granted, demoted, deleted or password-reset by remote requests when a developer enables the entireus_allow_administrator_sync filter.', 'entire-user-sync' ),
 				'options'     => $this->get_role_options(),
 			),
 			'sync_meta_keys' => array(

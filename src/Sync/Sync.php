@@ -4,7 +4,7 @@
  *
  * Handles automatic user sync triggers, incoming remote lookups and user creation.
  *
- * @version 1.0.0
+ * @version 1.0.1
  * @since   1.0.0
  *
  * @package EntireUserSync
@@ -132,9 +132,9 @@ class Sync extends Base {
 	/**
 	 * Whether a URL uses HTTPS.
 	 *
-	 * Credentials and user data must never travel over plain HTTP.
+	 * Passwords and sign-on credentials must never travel over plain HTTP.
 	 *
-	 * @version 1.0.0
+	 * @version 1.0.1
 	 * @since   1.0.0
 	 *
 	 * @param string $url URL to check.
@@ -142,7 +142,25 @@ class Sync extends Base {
 	 * @return bool True when the URL is an HTTPS URL.
 	 */
 	public function is_secure_url( string $url ): bool {
-		return 'https' === wp_parse_url( $url, PHP_URL_SCHEME );
+		return 'https' === strtolower( (string) wp_parse_url( $url, PHP_URL_SCHEME ) );
+	}
+
+	/**
+	 * Whether a URL uses a supported web transport.
+	 *
+	 * @version 1.0.1
+	 * @since   1.0.1
+	 *
+	 * @param string $url URL to check.
+	 *
+	 * @return bool True when the URL uses HTTP or HTTPS.
+	 */
+	public function is_supported_url( string $url ): bool {
+		return in_array(
+			strtolower( (string) wp_parse_url( $url, PHP_URL_SCHEME ) ),
+			array( 'http', 'https' ),
+			true
+		);
 	}
 
 	/**
@@ -174,7 +192,7 @@ class Sync extends Base {
 	/**
 	 * Return only active sites.
 	 *
-	 * @version 1.0.0
+	 * @version 1.0.1
 	 * @since   1.0.0
 	 *
 	 * @return array<int,array<string,mixed>> Active sites.
@@ -186,6 +204,7 @@ class Sync extends Base {
 			if (
 				is_array( $site ) &&
 				! empty( $site['url'] ) &&
+				$this->is_supported_url( (string) $site['url'] ) &&
 				! empty( $site['active'] )
 			) {
 				$active_sites[] = $site;
@@ -296,7 +315,7 @@ class Sync extends Base {
 	/**
 	 * Build a full REST endpoint for a site.
 	 *
-	 * @version 1.0.0
+	 * @version 1.0.1
 	 * @since   1.0.0
 	 *
 	 * @param array  $site  Site config.
@@ -307,7 +326,7 @@ class Sync extends Base {
 	public function endpoint( array $site, string $route ): string {
 		$site_url = isset( $site['url'] ) ? esc_url_raw( $site['url'] ) : '';
 
-		if ( '' === $site_url ) {
+		if ( '' === $site_url || ! $this->is_supported_url( $site_url ) ) {
 			return '';
 		}
 
@@ -494,10 +513,10 @@ class Sync extends Base {
 	/**
 	 * Create or update a local user from remote payload.
 	 *
-	 * @version 1.0.0
+	 * @version 1.0.1
 	 * @since   1.0.0
 	 *
-	 * @param array<string,mixed> $data       Remote user payload.
+	 * @param array<string,mixed> $data        Remote user payload.
 	 * @param bool                $create_only When true, refuse to update an existing account.
 	 *
 	 * @return WP_User|WP_Error User instance or error.
@@ -540,6 +559,8 @@ class Sync extends Base {
 			if ( ! empty( $data['user_pass'] ) && is_string( $data['user_pass'] ) ) {
 				// Passwords must not be sanitized or modified.
 				$user_data['user_pass'] = $data['user_pass'];
+			} else {
+				$user_data['user_pass'] = wp_generate_password( 32, true, true );
 			}
 
 			$username = sanitize_text_field( $data['user_login'] ?? '' );
@@ -584,7 +605,7 @@ class Sync extends Base {
 	 *
 	 * Only configured roles are allowed.
 	 *
-	 * @version 1.0.0
+	 * @version 1.0.1
 	 * @since   1.0.0
 	 *
 	 * @param int              $user_id User ID.
@@ -611,35 +632,41 @@ class Sync extends Base {
 			return;
 		}
 
-		$role = (string) reset( $valid_roles );
-
-		if ( ! $this->is_role_assignment_allowed( $wp_user, $role ) ) {
-			$this->write_log(
-				array(
-					'event'      => 'sync',
-					'direction'  => 'incoming',
-					'user_email' => $wp_user->user_email,
-					'status'     => 'error',
-					'message'    => 'Refused a remote role change that would grant or remove administrator access.',
-					'payload'    => array(
-						'user_id'        => $user_id,
-						'requested_role' => $role,
-						'current_roles'  => (array) $wp_user->roles,
-					),
-				)
-			);
-
-			return;
-		}
-
-		if ( 'none' === $role ) {
+		if ( in_array( 'none', $valid_roles, true ) ) {
 			$wp_user->set_role( '' );
 
 			return;
 		}
 
-		if ( false !== $role && get_role( $role ) ) {
-			$wp_user->set_role( $role );
+		$assigned_roles = array();
+
+		foreach ( $valid_roles as $role ) {
+			if ( ! get_role( $role ) || ! $this->is_role_assignment_allowed( $wp_user, $role ) ) {
+				$this->write_log(
+					array(
+						'event'      => 'sync',
+						'direction'  => 'incoming',
+						'user_email' => $wp_user->user_email,
+						'status'     => 'error',
+						'message'    => 'Refused a remote role change that would grant or remove administrator access.',
+						'payload'    => array(
+							'user_id'        => $user_id,
+							'requested_role' => $role,
+							'current_roles'  => (array) $wp_user->roles,
+						),
+					)
+				);
+
+				continue;
+			}
+
+			if ( empty( $assigned_roles ) ) {
+				$wp_user->set_role( $role );
+			} else {
+				$wp_user->add_role( $role );
+			}
+
+			$assigned_roles[] = $role;
 		}
 	}
 
@@ -783,7 +810,7 @@ class Sync extends Base {
 	 * The timestamp and source site are included in the signed data so that
 	 * the receiver can validate both the request body and authentication context.
 	 *
-	 * @version 1.0.0
+	 * @version 1.0.1
 	 * @since   1.0.0
 	 *
 	 * @param string $endpoint REST endpoint.
@@ -794,10 +821,10 @@ class Sync extends Base {
 	 * @return array<string,mixed>|WP_Error Decoded response data or error.
 	 */
 	public function send_request( string $endpoint, array $data, string $method = 'POST', string $route = '' ) {
-		if ( '' === $endpoint ) {
+		if ( '' === $endpoint || ! $this->is_supported_url( $endpoint ) ) {
 			return new WP_Error(
 				'entireus_invalid_endpoint',
-				'A valid HTTPS endpoint is required for sync.'
+				'A valid HTTP or HTTPS endpoint is required for sync.'
 			);
 		}
 
@@ -807,6 +834,16 @@ class Sync extends Base {
 			return new WP_Error(
 				'entireus_missing_secret',
 				'Sync is disabled until a shared secret key is configured.'
+			);
+		}
+
+		if (
+			! $this->is_secure_url( $endpoint ) &&
+			( array_key_exists( 'user_pass', $data ) || $this->route_path( 'delete-user' ) === $route )
+		) {
+			return new WP_Error(
+				'entireus_https_required',
+				'Passwords, sign-on credentials and user deletion require HTTPS.'
 			);
 		}
 
@@ -1091,7 +1128,7 @@ class Sync extends Base {
 	/**
 	 * Request remote sites to delete a user.
 	 *
-	 * @version 1.0.0
+	 * @version 1.0.1
 	 * @since   1.0.0
 	 *
 	 * @param WP_User $user User object.
@@ -1104,6 +1141,25 @@ class Sync extends Base {
 		$email = sanitize_email( $user->user_email );
 		foreach ( $this->get_active_sites() as $site ) {
 			if ( ! $this->allow_sync( $user->ID, $site['url'] ) ) {
+				continue;
+			}
+
+			if ( ! $this->is_secure_url( (string) $site['url'] ) ) {
+				$this->write_log(
+					array(
+						'event'       => 'delete',
+						'direction'   => 'outgoing',
+						'user_email'  => $email,
+						'target_site' => $site['url'],
+						'source_site' => $this->get_site_url(),
+						'status'      => 'error',
+						'message'     => 'Remote user deletion is disabled for HTTP sites.',
+						'payload'     => array(
+							'target_site' => $site['url'],
+						),
+					)
+				);
+
 				continue;
 			}
 
@@ -1172,7 +1228,7 @@ class Sync extends Base {
 	/**
 	 * Attempt to authenticate by checking remote sites.
 	 *
-	 * @version 1.0.0
+	 * @version 1.0.1
 	 * @since   1.0.0
 	 *
 	 * @param WP_User|WP_Error|null $user     Authenticated user, error or null.
@@ -1296,13 +1352,12 @@ class Sync extends Base {
 			$remote_roles = isset( $remote_user['roles'] ) && is_array( $remote_user['roles'] )
 				? array_map( 'sanitize_key', $remote_user['roles'] )
 				: array();
-
-			$valid_roles = array_values(
-				array_intersect( $remote_roles, $this->get_roles() )
+			$valid_roles  = array_values(
+				array_diff(
+					array_intersect( $remote_roles, $this->get_roles() ),
+					array( 'administrator' )
+				)
 			);
-
-			// SSO never creates administrator accounts.
-			$valid_roles = array_values( array_diff( $valid_roles, array( 'administrator' ) ) );
 
 			if ( empty( $valid_roles ) ) {
 				$this->write_log(
@@ -1313,10 +1368,10 @@ class Sync extends Base {
 						'target_site' => $site['url'],
 						'source_site' => $this->get_site_url(),
 						'status'      => 'error',
-						'message'     => 'SSO refused: the remote user has no allowed role.',
+						'message'     => 'SSO refused: the remote user has no role enabled in Sync Roles.',
 						'payload'     => array(
-							'payload' => $payload,
-							'roles'   => $remote_roles,
+							'remote_roles'  => $remote_roles,
+							'allowed_roles' => $this->get_roles(),
 						),
 					)
 				);
@@ -1325,9 +1380,8 @@ class Sync extends Base {
 			}
 
 			/*
-			 * The remote endpoint has already authenticated the password.
-			 * Use the supplied plaintext password only for creating the local
-			 * WordPress password on a brand new account.
+			 * The remote endpoint authenticated the password. Only locally
+			 * enabled Sync Roles may be applied to the new account.
 			 */
 			$remote_user['roles']     = $valid_roles;
 			$remote_user['user_pass'] = $password;
@@ -1423,10 +1477,10 @@ class Sync extends Base {
 	/**
 	 * Sync a user's password to remote sites.
 	 *
-	 * The password is transmitted only to the configured remote endpoint
-	 * over the signed HTTPS request and is never written to logs.
+	 * The password is transmitted only to configured HTTPS endpoints and is
+	 * never written to logs. HTTP targets are skipped.
 	 *
-	 * @version 1.0.0
+	 * @version 1.0.1
 	 * @since   1.0.0
 	 *
 	 * @param int|WP_User $user     User ID or user object.
@@ -1447,6 +1501,30 @@ class Sync extends Base {
 
 		foreach ( $this->get_active_sites() as $site ) {
 			if ( ! $this->allow_sync( $user->ID, $site['url'] ) ) {
+				continue;
+			}
+
+			if ( ! $this->is_secure_url( (string) $site['url'] ) ) {
+				$results[ $this->site_key( $site ) ] = new WP_Error(
+					'entireus_https_required',
+					'Password sync is disabled for HTTP sites. Use HTTPS to protect passwords in transit.'
+				);
+
+				$this->write_log(
+					array(
+						'event'       => 'password',
+						'direction'   => 'outgoing',
+						'user_email'  => $user->user_email,
+						'target_site' => $site['url'],
+						'source_site' => $this->get_site_url(),
+						'status'      => 'error',
+						'message'     => 'Password sync is disabled for HTTP sites. Use HTTPS to protect passwords in transit.',
+						'payload'     => array(
+							'target_site' => $site['url'],
+						),
+					)
+				);
+
 				continue;
 			}
 

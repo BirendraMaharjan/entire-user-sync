@@ -2,7 +2,7 @@
 /**
  * Setup section definitions.
  *
- * @version 1.0.0
+ * @version 1.0.1
  * @since   1.0.0
  *
  * @package EntireUserSync
@@ -42,7 +42,7 @@ class Setup {
 	/**
 	 * Field definitions for setup.
 	 *
-	 * @version 1.0.0
+	 * @version 1.0.1
 	 * @since   1.0.0
 	 *
 	 * @return array Setup field definitions.
@@ -59,7 +59,7 @@ class Setup {
 				'type'       => 'repeater',
 				'default'    => array(),
 				'add_label'  => __( 'Add Site', 'entire-user-sync' ),
-				'desc'       => __( 'Add each remote WordPress site to sync users to.', 'entire-user-sync' ),
+				'desc'       => __( 'HTTP supports profile and role sync only; passwords, sign-on and user deletion require HTTPS. HTTP traffic is unencrypted and may expose profile data to network observers.', 'entire-user-sync' ),
 				'sub_fields' => array(
 					'label'  => array(
 						'label'       => __( 'Label', 'entire-user-sync' ),

@@ -4,7 +4,7 @@ Tags: user sync, user import, single sign-on, user management, multisite
 Requires at least: 6.0
 Requires PHP: 8.0
 Tested up to: 7.1
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -25,9 +25,11 @@ Entire User Sync keeps user accounts consistent across a group of WordPress site
 **Security model**
 
 * Sync is disabled until you save a shared secret of at least 32 characters. The plugin never ships or falls back to a built-in key.
-* Endpoints are only reachable over HTTPS and only accept requests signed by a configured site.
+* HTTP target sites support profile and role sync only. Password sync, sign-on and remote user deletion require HTTPS.
+* HTTP profile data is not encrypted in transit. Use HTTP only on a trusted network; HTTPS is strongly recommended.
 * The HTTP method and route are part of the signature, and each signed request can only be used once.
 * Remote requests can never grant administrator access, demote an administrator or delete an administrator unless a developer explicitly opts in with the `entireus_allow_administrator_sync` filter.
+* The configured Sync Roles list controls which roles may be synced and assigned locally, including to SSO-created accounts. Administrator access remains blocked by default.
 * Credential checks are rate limited.
 
 == Installation ==
@@ -47,8 +49,8 @@ Every site in a group must use the same secret key. Generate it once with a pass
 On each site:
 
 1. Save the same **Secret Key** on the Integrations tab.
-2. Add the other site's HTTPS URL on the Setup tab and mark it **Active**.
-3. Enable **Sign-On** only for sites you want to use for cross-site login.
+2. Add the other site's URL on the Setup tab and mark it **Active**. HTTPS is recommended. HTTP supports profile and role sync only.
+3. Enable **Sign-On** only for HTTPS sites you want to use for cross-site login. SSO-created accounts receive the remote user's roles that are also enabled in the local **Sync Roles** setting.
 
 = Which REST endpoints does the plugin expose? =
 
@@ -67,7 +69,7 @@ No. The plugin works on any WordPress site. If WooCommerce is active, its user r
 
 = Does the plugin send data anywhere else? =
 
-No. Requests only go to the HTTPS URLs that an administrator has entered on the Setup tab. There is no telemetry, licence check or external service.
+No. Requests only go to the HTTP or HTTPS URLs that an administrator has entered on the Setup tab. HTTP traffic is unencrypted and must not be used for passwords, sign-on or user deletion. There is no telemetry, licence check or external service.
 
 = What happens if I remove the secret key? =
 
@@ -122,7 +124,8 @@ Entire User Sync only talks to the sites an administrator adds on the Setup tab.
 
 * User login, email address, display name, first name, last name, website URL, biography and roles.
 * The user meta keys an administrator selects on the Configuration tab.
-* When a password is changed, or when Sign-On is enabled, the new or attempted password is sent to the configured sites over HTTPS so the account stays in sync. Passwords are never written to the log.
+* User profile and role data is sent to configured sites. If a target uses HTTP, this data is unencrypted in transit.
+* Password changes and sign-on credentials are sent only to configured HTTPS sites. HTTP-created accounts receive a locally generated WordPress password; password sync and sign-on are unavailable for those sites. Passwords are never written to the log.
 
 **Data stored locally**
 
@@ -140,14 +143,18 @@ Logging can be turned off on the Configuration tab. Uninstalling the plugin remo
 
 == Changelog ==
 
-= 1.0.0 =
+= 1.0.1 - 2026-11-30 =
+* Improve secure user synchronization and support HTTP profile/role sync while keeping password sync, sign-on and remote deletion HTTPS-only.
+* Apply all locally enabled Sync Roles during synchronization.
+
+= 1.0.0 - 2026-11-26 =
 * Initial release.
 * Requests are signed with HMAC-SHA256, bound to the HTTP method and route, and protected against replay.
 * Sync requires an administrator-generated secret; there is no built-in fallback key.
 * Remote requests cannot grant, demote or delete administrator accounts by default.
-* HTTPS is required for all endpoints and outbound requests.
+* Password sync, sign-on and user deletion require HTTPS. HTTP is supported for profile and role sync only.
 
 == Upgrade Notice ==
 
-= 1.0.0 =
-Initial release. Configure a shared secret key before enabling sync.
+= 1.0.1 =
+HTTP supports profile and role sync only. Use HTTPS for password sync, sign-on and remote user deletion.

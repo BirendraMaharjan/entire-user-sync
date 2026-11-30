@@ -4,7 +4,7 @@
  *
  * Exposes endpoints for getting user info, syncing users, syncing passwords and deleting users.
  *
- * @version 1.0.0
+ * @version 1.0.1
  * @since   1.0.0
  *
  * @package EntireUserSync
@@ -101,7 +101,7 @@ class Api extends Sync {
 	 * The timestamp, source site and request body are included in the
 	 * signed data to prevent tampering with authentication headers.
 	 *
-	 * @version 1.0.0
+	 * @version 1.0.1
 	 * @since   1.0.0
 	 *
 	 * @param WP_REST_Request $request REST request instance.
@@ -109,6 +109,21 @@ class Api extends Sync {
 	 * @return true|WP_Error True if the signature is valid.
 	 */
 	public function verify_signature( WP_REST_Request $request ) {
+		if ( ! is_ssl() ) {
+			$request_data = (array) $request->get_json_params();
+
+			if (
+				'POST' !== strtoupper( $request->get_method() ) ||
+				$this->route_path( 'sync-user' ) !== $request->get_route() ||
+				array_key_exists( 'user_pass', $request_data )
+			) {
+				return $this->fail_auth(
+					$request,
+					'HTTP is allowed only for profile sync requests without a password. Use HTTPS for password sync, sign-on and deletion.'
+				);
+			}
+		}
+
 		$secret      = $this->get_secret();
 		$signature   = (string) $request->get_header( 'X-EntireUS-Signature' );
 		$source_site = (string) $request->get_header( 'X-EntireUS-Site' );
@@ -131,7 +146,8 @@ class Api extends Sync {
 		}
 
 		// 4. Expiry.
-		if ( abs( time() - $timestamp ) > 300 ) {
+		$now = time();
+		if ( abs( $now - $timestamp ) > 300 || $timestamp + 300 <= $now ) {
 			return $this->fail_auth( $request, 'Request expired.' );
 		}
 
@@ -159,7 +175,7 @@ class Api extends Sync {
 			return $this->fail_auth( $request, 'Replayed request.' );
 		}
 
-		set_transient( $replay_key, 1, 300 );
+		set_transient( $replay_key, 1, $timestamp + 300 - $now );
 
 		return true;
 	}

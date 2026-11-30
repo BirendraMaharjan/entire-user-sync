@@ -69,8 +69,7 @@ class Menus extends Base {
 			'manage_options',
 			$this->plugin->slug(),
 			array( $this, 'render_page' ),
-			'dashicons-id-alt',
-			10
+			'dashicons-id-alt'
 		);
 
 		add_submenu_page(

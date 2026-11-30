@@ -2,7 +2,7 @@
 /**
  * Admin configuration page template.
  *
- * @version 1.0.0
+ * @version 1.0.1
  * @since   1.0.0
  *
  * @package EntireUserSync
@@ -13,6 +13,8 @@ defined( 'ABSPATH' ) || exit;
 <div class="entireus-tabs-wrap">
 	<?php $setting->navigation(); ?>
 </div>
+
+<?php settings_errors( $setting->setting_option_name ); ?>
 
 <?php foreach ( $sections as $entireus_section_key => $entireus_section ) : ?>
 	<section

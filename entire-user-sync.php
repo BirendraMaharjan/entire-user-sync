@@ -3,7 +3,7 @@
  * Plugin Name:       Entire User Sync
  * Plugin URI:        https://github.com/BirendraMaharjan/entire-user-sync
  * Description:       Synchronise WordPress users between sites you control.
- * Version:           1.0.0
+ * Version:           1.0.1
  * Requires at least: 6.0
  * Requires PHP:      8.0
  * Author:            Birendra Maharjan
@@ -13,7 +13,7 @@
  * License:           GPL v2 or later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  *
- * @version 1.0.0
+ * @version 1.0.1
  * @since   1.0.0
  *
  * @package EntireUserSync
