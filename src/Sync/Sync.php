@@ -4,7 +4,7 @@
  *
  * Handles automatic user sync triggers, incoming remote lookups and user creation.
  *
- * @version 1.0.1
+ * @version 1.0.2
  * @since   1.0.0
  *
  * @package EntireUserSync
@@ -291,6 +291,52 @@ class Sync extends Base {
 	}
 
 	/**
+	 * Whether Sign-On may create new local accounts.
+	 *
+	 * Account creation during authentication is disabled by default so a
+	 * remote authentication attempt cannot provision local users unless the
+	 * site owner explicitly opts in.
+	 *
+	 * @version 1.0.2
+	 * @since   1.0.2
+	 *
+	 * @return bool True when Sign-On account creation is enabled.
+	 */
+	private function allow_sso_account_creation(): bool {
+		$enabled = '1' === (string) $this->settings()->get( 'configuration', 'sso_account_creation' );
+
+		/**
+		 * Filters whether Sign-On may create missing local accounts.
+		 *
+		 * @since 1.0.2
+		 *
+		 * @param bool $enabled Whether account creation is enabled.
+		 */
+		return (bool) apply_filters( 'entireus_allow_sso_account_creation', $enabled );
+	}
+
+	/**
+	 * Return the safe local role used for Sign-On-created accounts.
+	 *
+	 * The site's default role is used instead of remote roles so remote
+	 * authentication can never provision privileged local roles.
+	 *
+	 * @version 1.0.2
+	 * @since   1.0.2
+	 *
+	 * @return string Role slug, or an empty string when none is safe.
+	 */
+	private function get_sso_account_role(): string {
+		$role = sanitize_key( (string) get_option( 'default_role', 'subscriber' ) );
+
+		if ( '' === $role || 'administrator' === $role || ! get_role( $role ) ) {
+			return '';
+		}
+
+		return $role;
+	}
+
+	/**
 	 * Return configured meta keys to include in payloads.
 	 *
 	 * @version 1.0.0
@@ -513,7 +559,7 @@ class Sync extends Base {
 	/**
 	 * Create or update a local user from remote payload.
 	 *
-	 * @version 1.0.1
+	 * @version 1.0.2
 	 * @since   1.0.0
 	 *
 	 * @param array<string,mixed> $data        Remote user payload.
@@ -522,6 +568,20 @@ class Sync extends Base {
 	 * @return WP_User|WP_Error User instance or error.
 	 */
 	public function create_user( array $data, bool $create_only = false ) {
+		if ( $create_only ) {
+			$sso_role = $this->get_sso_account_role();
+
+			if ( ! $this->allow_sso_account_creation() || '' === $sso_role ) {
+				return new WP_Error(
+					'entireus_sso_disabled',
+					'Sign-On account creation is disabled.'
+				);
+			}
+
+			// Never copy remote roles to a Sign-On-created account.
+			$data['roles'] = array( $sso_role );
+		}
+
 		$email = sanitize_email( $data['user_email'] ?? '' );
 		if ( ! $email || ! is_email( $email ) ) {
 			return new WP_Error(
@@ -605,7 +665,7 @@ class Sync extends Base {
 	 *
 	 * Only configured roles are allowed.
 	 *
-	 * @version 1.0.1
+	 * @version 1.0.2
 	 * @since   1.0.0
 	 *
 	 * @param int              $user_id User ID.
@@ -633,6 +693,12 @@ class Sync extends Base {
 		}
 
 		if ( in_array( 'none', $valid_roles, true ) ) {
+			if ( ! $this->is_role_assignment_allowed( $wp_user, 'none' ) ) {
+				$this->log_refused_role_change( $wp_user, 'none' );
+
+				return;
+			}
+
 			$wp_user->set_role( '' );
 
 			return;
@@ -642,20 +708,7 @@ class Sync extends Base {
 
 		foreach ( $valid_roles as $role ) {
 			if ( ! get_role( $role ) || ! $this->is_role_assignment_allowed( $wp_user, $role ) ) {
-				$this->write_log(
-					array(
-						'event'      => 'sync',
-						'direction'  => 'incoming',
-						'user_email' => $wp_user->user_email,
-						'status'     => 'error',
-						'message'    => 'Refused a remote role change that would grant or remove administrator access.',
-						'payload'    => array(
-							'user_id'        => $user_id,
-							'requested_role' => $role,
-							'current_roles'  => (array) $wp_user->roles,
-						),
-					)
-				);
+				$this->log_refused_role_change( $wp_user, $role );
 
 				continue;
 			}
@@ -671,13 +724,41 @@ class Sync extends Base {
 	}
 
 	/**
+	 * Log a refused remote role change.
+	 *
+	 * @version 1.0.2
+	 * @since   1.0.2
+	 *
+	 * @param WP_User $wp_user Target user.
+	 * @param string  $role    Requested role.
+	 *
+	 * @return void
+	 */
+	private function log_refused_role_change( WP_User $wp_user, string $role ): void {
+		$this->write_log(
+			array(
+				'event'      => 'sync',
+				'direction'  => 'incoming',
+				'user_email' => $wp_user->user_email,
+				'status'     => 'error',
+				'message'    => 'Refused a remote role change that would grant or remove administrator access.',
+				'payload'    => array(
+					'user_id'        => $wp_user->ID,
+					'requested_role' => $role,
+					'current_roles'  => (array) $wp_user->roles,
+				),
+			)
+		);
+	}
+
+	/**
 	 * Whether a role may be assigned from a remote payload.
 	 *
-	 * Administrator access is never granted remotely unless a site owner
-	 * explicitly opts in with the `entireus_allow_administrator_sync` filter.
-	 * Existing administrators are never demoted by a remote request.
+	 * Administrator access is never granted, changed or removed remotely
+	 * unless a site owner explicitly opts in with the
+	 * `entireus_allow_administrator_sync` filter.
 	 *
-	 * @version 1.0.0
+	 * @version 1.0.2
 	 * @since   1.0.0
 	 *
 	 * @param WP_User $user Target user.
@@ -700,7 +781,7 @@ class Sync extends Base {
 		}
 
 		if ( in_array( 'administrator', (array) $user->roles, true ) ) {
-			return false;
+			return $allow_administrator;
 		}
 
 		return true;
@@ -1228,7 +1309,7 @@ class Sync extends Base {
 	/**
 	 * Attempt to authenticate by checking remote sites.
 	 *
-	 * @version 1.0.1
+	 * @version 1.0.2
 	 * @since   1.0.0
 	 *
 	 * @param WP_User|WP_Error|null $user     Authenticated user, error or null.
@@ -1243,6 +1324,12 @@ class Sync extends Base {
 		}
 
 		if ( '' === $this->get_secret() ) {
+			return $user;
+		}
+
+		$sso_role = $this->get_sso_account_role();
+
+		if ( ! $this->allow_sso_account_creation() || '' === $sso_role ) {
 			return $user;
 		}
 
@@ -1380,10 +1467,12 @@ class Sync extends Base {
 			}
 
 			/*
-			 * The remote endpoint authenticated the password. Only locally
-			 * enabled Sync Roles may be applied to the new account.
+			 * The remote endpoint authenticated the password. The remote user
+			 * must match locally enabled Sync Roles, but Sign-On-created
+			 * accounts only ever receive the local default role. Remote roles
+			 * are never copied to a new local account.
 			 */
-			$remote_user['roles']     = $valid_roles;
+			$remote_user['roles']     = array( $sso_role );
 			$remote_user['user_pass'] = $password;
 
 			self::$is_syncing = true;

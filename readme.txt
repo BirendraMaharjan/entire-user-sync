@@ -4,7 +4,7 @@ Tags: user sync, user import, single sign-on, user management, multisite
 Requires at least: 6.0
 Requires PHP: 8.0
 Tested up to: 7.1
-Stable tag: 1.0.1
+Stable tag: 1.0.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -29,7 +29,7 @@ Entire User Sync keeps user accounts consistent across a group of WordPress site
 * HTTP profile data is not encrypted in transit. Use HTTP only on a trusted network; HTTPS is strongly recommended.
 * The HTTP method and route are part of the signature, and each signed request can only be used once.
 * Remote requests can never grant administrator access, demote an administrator or delete an administrator unless a developer explicitly opts in with the `entireus_allow_administrator_sync` filter.
-* The configured Sync Roles list controls which roles may be synced and assigned locally, including to SSO-created accounts. Administrator access remains blocked by default.
+* The configured Sync Roles list controls which roles may be synced and assigned locally. Sign-On-created accounts only receive the site default role and never copy remote roles. Administrator access remains blocked by default.
 * Credential checks are rate limited.
 
 == Installation ==
@@ -50,7 +50,7 @@ On each site:
 
 1. Save the same **Secret Key** on the Integrations tab.
 2. Add the other site's URL on the Setup tab and mark it **Active**. HTTPS is recommended. HTTP supports profile and role sync only.
-3. Enable **Sign-On** only for HTTPS sites you want to use for cross-site login. SSO-created accounts receive the remote user's roles that are also enabled in the local **Sync Roles** setting.
+3. Enable **Sign-On** only for HTTPS sites you want to use for cross-site login. SSO-created accounts are disabled by default; if you opt in to **Sign-On Account Creation** on the Configuration tab, new accounts receive only the site's default role, never remote roles.
 
 = Which REST endpoints does the plugin expose? =
 
@@ -143,6 +143,11 @@ Logging can be turned off on the Configuration tab. Uninstalling the plugin remo
 
 == Changelog ==
 
+= 1.0.2 - 2026-12-30 =
+* Security: Sign-On account creation is now disabled by default and only assigns the site's local default role, never remote roles.
+* Security: The `none` role now respects the administrator protection check before demoting a user.
+* Added a Sign-On Account Creation setting on the Configuration tab.
+
 = 1.0.1 - 2026-11-30 =
 * Improve secure user synchronization and support HTTP profile/role sync while keeping password sync, sign-on and remote deletion HTTPS-only.
 * Apply all locally enabled Sync Roles during synchronization.
@@ -155,6 +160,9 @@ Logging can be turned off on the Configuration tab. Uninstalling the plugin remo
 * Password sync, sign-on and user deletion require HTTPS. HTTP is supported for profile and role sync only.
 
 == Upgrade Notice ==
+
+= 1.0.2 =
+Sign-On account creation is disabled by default and no longer copies remote roles. Review the new Sign-On Account Creation option before enabling it. Also hardens administrator role protection against the `none` role.
 
 = 1.0.1 =
 HTTP supports profile and role sync only. Use HTTPS for password sync, sign-on and remote user deletion.
